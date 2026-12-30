@@ -1,0 +1,17 @@
+{% extends "attendance/base.html" %}
+{% block content %}
+<h1>Mark leave</h1>
+<div class="card narrow">
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Save</button></form>
+</div>
+<h2>Recent leaves</h2>
+<div class="card">
+  <table>
+    {% for x in recent %}
+    <tr><td>{{ x.employee }}</td><td>{{ x.date }}</td>
+        <td>{{ x.get_kind_display }}{% if x.half %} (half){% endif %}</td>
+        <td><form class="inline" method="post" action="{% url 'delete_leave' x.id %}">{% csrf_token %}<button class="reject">Delete</button></form></td></tr>
+    {% empty %}<tr><td>None yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

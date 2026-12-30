@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendance Hub</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb; --accent:#4f46e5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --line:#334155; --accent:#6366f1; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { background:var(--card); border-bottom:1px solid var(--line); }
+  nav, main { max-width:960px; margin:auto; padding:1rem; }
+  nav { display:flex; flex-wrap:wrap; gap:1.25rem; align-items:center; }
+  nav strong { margin-right:auto; }
+  a { color:var(--accent); text-decoration:none; font-weight:500; }
+  h1 { font-size:1.5rem; } h2 { font-size:1.15rem; margin-top:2rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem 1.25rem; overflow-x:auto; }
+  .narrow { max-width:420px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:.65rem .5rem; text-align:left; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-size:.8rem; text-transform:uppercase; }
+  tr:last-child td { border-bottom:0; }
+  input, select, textarea { width:100%; padding:.55rem; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font:inherit; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:.5rem 1rem; font:inherit; cursor:pointer; }
+  button:hover { filter:brightness(1.1); }
+  button.reject { background:#dc2626; }
+  form.inline { display:inline; }
+  .badge { padding:.15rem .6rem; border-radius:99px; font-size:.8rem; color:#fff; background:#d97706; white-space:nowrap; }
+  .badge.approved { background:#2563eb; }
+  .badge.applied { background:#16a34a; }
+  .badge.rejected { background:#dc2626; }
+  .message { border-left:4px solid var(--accent); margin-bottom:1rem; }
+</style>
+</head>
+<body>
+{% if user.is_authenticated %}
+<header>
+  <nav>
+    <strong>Attendance Hub</strong>
+    <a href="{% url 'dashboard' %}">My attendance</a>
+    <a href="{% url 'inbox' %}">Requests</a>
+    {% if is_officer %}<a href="{% url 'export' %}">Sync &amp; export</a>{% endif %}
+    {% if is_officer %}<a href="{% url 'leaves' %}">Leaves</a>{% endif %}
+    <form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Log out</button></form>
+  </nav>
+</header>
+{% endif %}
+<main>
+  {% for message in messages %}<div class="card message">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

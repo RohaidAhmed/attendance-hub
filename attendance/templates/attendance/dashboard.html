@@ -1,0 +1,51 @@
+{% extends "attendance/base.html" %}
+{% load durations %}
+{% block content %}
+<h1>My attendance</h1>
+{% if summary %}
+<div class="card">
+  <strong>Year {{ year }}</strong><br>
+  Planned: {{ summary.planned_used }} used, {{ summary.planned_left }} left<br>
+  Casual / other: {{ summary.casual_used }} used, {{ summary.casual_left }} left
+  (includes {{ summary.deducted }} for late and missing)
+</div>
+{% endif %}
+
+<form method="get">
+  {% if summary %}<p><a href="{% url 'request_missing' %}">+ Add missing punch</a></p>{% endif %}
+  <p><input type="month" name="month" value="{{ month|date:'Y-m' }}" style="width:auto"> <button>Show</button></p>
+</form>
+
+<div class="card">
+  <table>
+    <tr><th>Date</th><th>In</th><th>Out</th><th>Other</th><th>Hours</th><th>Missing</th>
+        <th>Leave</th><th>Half day</th><th>Late</th><th>Planned</th><th>Extra day</th></tr>
+    {% for d in days %}
+    <tr>
+      <td>{{ d.date|date:"D, d M" }}{% if d.absent %} <span class="badge rejected">Absent</span>{% endif %}</td>
+      <td>{% if d.first %}<a href="{% url 'request_edit' d.first.id %}">{{ d.first.local|date:"H:i" }}</a>{% else %}—{% endif %}</td>
+      <td>{% if d.last %}<a href="{% url 'request_edit' d.last.id %}">{{ d.last.local|date:"H:i:s" }}</a>{% else %}—{% endif %}</td>
+      <td>{% for p in d.others %}<a href="{% url 'request_edit' p.id %}">{{ p.local|date:"H:i" }}</a> {% endfor %}</td>
+      <td>{% if d.last %}{{ d.hours|hms }}{% else %}—{% endif %}</td>
+      <td>{% if d.missing %}✓{% endif %}</td>
+      <td>{% if d.full_leave %}✓{% endif %}</td>
+      <td>{% if d.half %}✓{% endif %}</td>
+      <td>{% if d.late %}✓{% endif %}</td>
+      <td>{% if d.planned %}{{ d.planned }}{% endif %}</td>
+      <td>{% if d.extra %}✓{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="11">{% if closed %}This month is closed. See your emailed report.{% else %}No records to show.{% endif %}</td></tr>{% endfor %}
+  </table>
+</div>
+<p>Click a time to request a correction.</p>
+
+<h2>My requests</h2>
+<div class="card">
+  <table>
+    {% for r in my_requests %}
+    <tr><td>{{ r.requested_time|date:"d M Y, H:i" }}</td>
+        <td><span class="badge {{ r.status }}">{{ r.get_status_display }}</span></td></tr>
+    {% empty %}<tr><td>None yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}
